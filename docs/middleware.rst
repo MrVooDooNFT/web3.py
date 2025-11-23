@@ -611,3 +611,25 @@ Custom middleware can be added to the stack via the class itself, using the
 
     # add the middleware to the stack as the class
     w3.middleware_onion.add(CustomMiddleware, name="custom_middleware")
+
+Formatters
+----------
+
+Formatters are small functions that transform raw RPC responses into normalized Python objects. They make sure fields such as hex strings, block numbers, and addresses are returned in consistent Python types.
+
+You can customize formatters by adding your own functions into the middleware stack. A formatter receives the raw RPC output and must return the transformed version.
+
+Example:
+
+.. code-block:: python
+
+   from web3 import Web3
+
+   def to_uppercase(value):
+       return value.upper()
+
+   w3 = Web3(...)
+   w3.middleware_onion.add(
+       lambda make_request, w3: 
+           lambda method, params: to_uppercase(make_request(method, params))
+   )
